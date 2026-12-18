@@ -2361,7 +2361,7 @@
               <option value="0">Domingo Fixo</option>
             </select>
           </div>
-          <div class="form-group" id="group-domingo-mode-wrapper">
+          <div class="form-group" id="group-domingo-mode-wrapper" style="display:none;">
             <label for="emp-domingo-mode">Revezamento de Domingo (CLT) *</label>
             <select id="emp-domingo-mode">
               <option value="1X1_A">1x1 (Art. 386 CLT) — Turma A (Folga Dom Par)</option>
@@ -2687,18 +2687,6 @@
           if (!appState.daySlots) appState.daySlots = {};
           if (!appState.mapPositions) appState.mapPositions = {};
           if (!appState.radarFilter) appState.radarFilter = 'ALL';
-          if (!appState._migratedAprendizSegSex) {
-            let migrated = false;
-            appState.employees.forEach(emp => {
-              if (emp && emp.grupo === 'APRENDIZ') {
-                emp.domingoMode = 'SEG_SEX';
-                emp.folgaVolatil = 6;
-                migrated = true;
-              }
-            });
-            appState._migratedAprendizSegSex = true;
-            if (migrated) saveState(true);
-          }
           return;
         }
       }
@@ -2860,18 +2848,17 @@
     const dateStr = toISODate(dateObj);
     if (isDateInVacation(emp, dateStr)) return 'FE';
 
-    const dow = dateObj.getDay();
-    if (emp.domingoMode === 'EM_ADEQUACAO' && dow === 0) return 'F';
-
     const ovKey = `${emp.id}|${dateStr}`;
     if (appState.overrides[ovKey]) return appState.overrides[ovKey];
 
     const autoHolidays = document.getElementById('chk-auto-holidays');
     if (autoHolidays && autoHolidays.checked && getHolidayName(dateStr)) return 'F';
 
+    const dow = dateObj.getDay();
     if (emp.grupo === 'APRENDIZ' || emp.domingoMode === 'SEG_SEX') {
       return (dow === 0 || dow === 6) ? 'F' : 'T';
     }
+    if (emp.domingoMode === 'EM_ADEQUACAO' && dow === 0) return 'F';
     if (dow === 1) return 'F';
 
     const weeklyOffDow = getWeeklyOffDow(emp, dateObj);
